@@ -90,11 +90,17 @@
     }
   }
 
-  // 4. Virtual TV Mouse Pointer (D-Pad moves cursor, Enter clicks elementFromPoint)
+  // 4. TV-Sized Layout Scale (Ctrl+ style reflow zoom) & Hide Scrollbars
+  const tvStyle = document.createElement("style");
+  tvStyle.textContent =
+    "html{zoom:1.35 !important;overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}";
+  (document.head || document.documentElement).appendChild(tvStyle);
+
+  // 5. Virtual TV Mouse Pointer (auto-hides when real USB/BT mouse moves)
   const cursor = document.createElement("div");
   cursor.id = "tb-virtual-cursor";
   cursor.style.cssText =
-    "position:fixed;width:24px;height:24px;border-radius:50%;background:rgba(0,229,255,0.85);border:3px solid #ffffff;box-shadow:0 0 12px rgba(0,0,0,0.8);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:left 0.05s linear,top 0.05s linear;";
+    "display:none;position:fixed;width:24px;height:24px;border-radius:50%;background:rgba(0,229,255,0.85);border:3px solid #ffffff;box-shadow:0 0 12px rgba(0,0,0,0.8);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:left 0.05s linear,top 0.05s linear;";
 
   let cx = Math.floor(window.innerWidth / 2);
   let cy = Math.floor(window.innerHeight / 2);
@@ -107,8 +113,13 @@
     }
   }
 
+  window.addEventListener("mousemove", function () {
+    cursor.style.display = "none";
+  }, true);
+
   function updateCursor() {
     mountCursor();
+    cursor.style.display = "block";
     cx = Math.max(8, Math.min(window.innerWidth - 8, cx));
     cy = Math.max(8, Math.min(window.innerHeight - 8, cy));
     cursor.style.left = cx + "px";
