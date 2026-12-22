@@ -90,97 +90,56 @@
     }
   }
 
-  // 4. TV Remote Spatial Navigation (D-Pad focus ring) + Back/Media Keys
-  const style = document.createElement("style");
-  style.textContent =
-    ".tb-tv-focus{outline:4px solid #00e5ff !important;outline-offset:3px !important;border-radius:8px !important;box-shadow:0 0 18px rgba(0,229,255,0.75) !important;transition:outline 0.1s ease;}";
-  (document.head || document.documentElement).appendChild(style);
+  // 4. Virtual TV Mouse Pointer (D-Pad moves cursor, Enter clicks elementFromPoint)
+  const cursor = document.createElement("div");
+  cursor.id = "tb-virtual-cursor";
+  cursor.style.cssText =
+    "position:fixed;width:24px;height:24px;border-radius:50%;background:rgba(0,229,255,0.85);border:3px solid #ffffff;box-shadow:0 0 12px rgba(0,0,0,0.8);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:left 0.05s linear,top 0.05s linear;";
 
-  let currentFocus = null;
+  let cx = Math.floor(window.innerWidth / 2);
+  let cy = Math.floor(window.innerHeight / 2);
 
-  function getFocusableElements() {
-    const nodes = document.querySelectorAll(
-      "a[href], button, [role='button'], [role='link'], input, [tabindex]:not([tabindex='-1'])"
-    );
-    const list = [];
-    for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      const r = el.getBoundingClientRect();
-      if (r.width >= 20 && r.height >= 20) {
-        const s = window.getComputedStyle(el);
-        if (s.visibility !== "hidden" && s.display !== "none") {
-          list.push({ el, rect: r });
-        }
-      }
-    }
-    return list;
-  }
-
-  function setFocus(el) {
-    if (currentFocus && currentFocus !== el) {
-      currentFocus.classList.remove("tb-tv-focus");
-    }
-    currentFocus = el;
-    if (el) {
-      el.classList.add("tb-tv-focus");
-      if (typeof el.focus === "function") el.focus({ preventScroll: true });
-      el.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+  function mountCursor() {
+    if (!document.getElementById("tb-virtual-cursor") && document.body) {
+      cursor.style.left = cx + "px";
+      cursor.style.top = cy + "px";
+      document.body.appendChild(cursor);
     }
   }
 
-  function moveFocus(dir) {
-    const items = getFocusableElements();
-    if (!items.length) return false;
-    if (!currentFocus || !document.contains(currentFocus)) {
-      setFocus(items[0].el);
-      return true;
-    }
-    const cur = currentFocus.getBoundingClientRect();
-    const cx = cur.left + cur.width / 2;
-    const cy = cur.top + cur.height / 2;
-
-    let best = null;
-    let bestScore = Infinity;
-
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      if (item.el === currentFocus) continue;
-      const r = item.rect;
-      const ix = r.left + r.width / 2;
-      const iy = r.top + r.height / 2;
-      const dx = ix - cx;
-      const dy = iy - cy;
-
-      if (dir === "up" && dy >= -8) continue;
-      if (dir === "down" && dy <= 8) continue;
-      if (dir === "left" && dx >= -8) continue;
-      if (dir === "right" && dx <= 8) continue;
-
-      const primary = dir === "up" || dir === "down" ? Math.abs(dy) : Math.abs(dx);
-      const secondary = dir === "up" || dir === "down" ? Math.abs(dx) : Math.abs(dy);
-      const score = primary + secondary * 2.2;
-      if (score < bestScore) {
-        bestScore = score;
-        best = item.el;
-      }
-    }
-    if (best) {
-      setFocus(best);
-      return true;
-    }
-    return false;
+  function updateCursor() {
+    mountCursor();
+    cx = Math.max(8, Math.min(window.innerWidth - 8, cx));
+    cy = Math.max(8, Math.min(window.innerHeight - 8, cy));
+    cursor.style.left = cx + "px";
+    cursor.style.top = cy + "px";
   }
 
   window.addEventListener("keydown", function (e) {
-    // D-Pad Arrow Keys (37=Left, 38=Up, 39=Right, 40=Down, 13=Enter)
-    if (e.keyCode === 37 && moveFocus("left")) { e.preventDefault(); return; }
-    if (e.keyCode === 38 && moveFocus("up")) { e.preventDefault(); return; }
-    if (e.keyCode === 39 && moveFocus("right")) { e.preventDefault(); return; }
-    if (e.keyCode === 40 && moveFocus("down")) { e.preventDefault(); return; }
-    if (e.keyCode === 13 && currentFocus && document.contains(currentFocus)) {
-      currentFocus.click();
-      e.preventDefault();
-      return;
+    const step = 36;
+    if (e.keyCode === 37) { cx -= step; updateCursor(); e.preventDefault(); e.stopPropagation(); return; }
+    if (e.keyCode === 39) { cx += step; updateCursor(); e.preventDefault(); e.stopPropagation(); return; }
+    if (e.keyCode === 38) {
+      if (cy <= 70) window.scrollBy(0, -180);
+      else cy -= step;
+      updateCursor();
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.keyCode === 40) {
+      if (cy >= window.innerHeight - 70) window.scrollBy(0, 180);
+      else cy += step;
+      updateCursor();
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.keyCode === 13) {
+      const target = document.elementFromPoint(cx, cy);
+      if (target) {
+        if (typeof target.focus === "function") target.focus();
+        target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
+        target.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
+        target.click();
+      }
+      e.preventDefault(); e.stopPropagation(); return;
     }
 
     // Samsung TV Return / Back key (10009)
@@ -201,6 +160,12 @@
     else if (e.keyCode === 412) video.currentTime = Math.max(0, video.currentTime - 10);
     else if (e.keyCode === 417) video.currentTime = Math.min(video.duration || 0, video.currentTime + 10);
   }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountCursor);
+  } else {
+    mountCursor();
+  }
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", cleanAdDom);
