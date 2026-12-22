@@ -12,6 +12,9 @@
     /branch\.io/i,
     /appsflyer\.com/i,
     /conviva\.com/i,
+    /clevertap\.com/i,
+    /moengage\.com/i,
+    /googletagmanager\.com/i,
     /adeventtracker\.spotify\.com/i,
     /spclient\.wg\.spotify\.com\/ad/i,
     /\/vmap(\?|$|\.)/i,
@@ -90,10 +93,10 @@
     }
   }
 
-  // 4. TV-Sized Layout Scale (Ctrl+ style reflow zoom) & Hide Scrollbars
+  // 4. TV-Sized Layout Scale (115% for 43" TV), Hide Scrollbars & Disable Heavy Animations
   const tvStyle = document.createElement("style");
   tvStyle.textContent =
-    "html{zoom:1.35 !important;overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}";
+    "html{zoom:1.15 !important;overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}*{animation-duration:0s !important;transition-duration:0s !important;backdrop-filter:none !important;}";
   (document.head || document.documentElement).appendChild(tvStyle);
 
   // 5. Virtual TV Mouse Pointer (auto-hides when real USB/BT mouse moves)
