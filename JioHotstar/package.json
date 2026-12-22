@@ -1,0 +1,10 @@
+{
+  "name": "tizen-jiohotstar-adblock",
+  "version": "1.0.0",
+  "description": "Ad-blocking web wrapper module for JioHotstar on Samsung Tizen TV via TizenBrew",
+  "packageType": "mods",
+  "appName": "JioHotstar AdFree",
+  "websiteURL": "https://www.hotstar.com",
+  "main": "mods/index.js",
+  "keys": ["10009", "412", "417", "415", "19", "413"]
+}
