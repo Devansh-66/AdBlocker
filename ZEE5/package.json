@@ -1,0 +1,10 @@
+{
+  "name": "tizen-zee5-adblock",
+  "version": "1.0.0",
+  "description": "Ad-blocking web wrapper module for ZEE5 on Samsung Tizen TV via TizenBrew",
+  "packageType": "mods",
+  "appName": "ZEE5 AdFree",
+  "websiteURL": "https://www.zee5.com",
+  "main": "mods/index.js",
+  "keys": ["10009", "412", "417", "415", "19", "413"]
+}
