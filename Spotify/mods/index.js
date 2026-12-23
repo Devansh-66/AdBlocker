@@ -242,7 +242,13 @@
     if (e.keyCode === 13) {
       const target = document.elementFromPoint(cx, cy);
       if (target) {
-        if (typeof target.focus === "function") target.focus();
+        const isInput = target.tagName === "INPUT" || target.tagName === "TEXTAREA";
+        if (!isInput && document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        if (isInput && typeof target.focus === "function") {
+          target.focus();
+        }
         target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
         target.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
         target.click();
