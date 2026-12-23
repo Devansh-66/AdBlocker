@@ -164,7 +164,7 @@
     }
   }
 
-  // 4. TV-Sized Layout Scale (145% zoom), Hide Scrollbars & Disable Heavy Animations
+  // 4. Clean Fullscreen Styles (no zoom so fixed sidebars/loaders stay centered)
   function injectTvStyle() {
     if (document.getElementById("tb-tv-style")) return;
     const parent = document.head || document.documentElement;
@@ -172,7 +172,7 @@
     const tvStyle = document.createElement("style");
     tvStyle.id = "tb-tv-style";
     tvStyle.textContent =
-      "html{zoom:1.45 !important;overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}*{animation-duration:0s !important;transition-duration:0s !important;backdrop-filter:none !important;}";
+      "html,body{overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}*{animation-duration:0s !important;transition-duration:0s !important;backdrop-filter:none !important;}";
     parent.appendChild(tvStyle);
   }
   injectTvStyle();
