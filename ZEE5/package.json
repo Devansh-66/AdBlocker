@@ -6,5 +6,6 @@
   "appName": "ZEE5 AdFree",
   "websiteURL": "https://www.zee5.com",
   "main": "mods/index.js",
+  "evaluateScriptOnDocumentStart": true,
   "keys": ["MediaPlay", "MediaPause", "MediaRewind", "MediaFastForward", "MediaStop"]
 }
