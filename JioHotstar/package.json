@@ -6,6 +6,5 @@
   "appName": "JioHotstar AdFree",
   "websiteURL": "https://www.hotstar.com",
   "main": "mods/index.js",
-  "evaluateScriptOnDocumentStart": true,
   "keys": ["MediaPlay", "MediaPause", "MediaRewind", "MediaFastForward", "MediaStop"]
 }
