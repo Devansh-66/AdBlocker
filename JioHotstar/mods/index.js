@@ -172,19 +172,20 @@
     const tvStyle = document.createElement("style");
     tvStyle.id = "tb-tv-style";
     tvStyle.textContent =
-      "html,body{overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}*{animation-duration:0s !important;transition-duration:0s !important;backdrop-filter:none !important;}";
+      "html,body{overflow-x:hidden !important;}::-webkit-scrollbar{display:none !important;}*{animation-duration:0s !important;transition-duration:0s !important;backdrop-filter:none !important;}.tb-hover-el{outline:3px solid #00e5ff !important;outline-offset:2px !important;box-shadow:0 0 14px rgba(0,229,255,0.75) !important;}";
     parent.appendChild(tvStyle);
   }
   injectTvStyle();
 
-  // 5. Virtual TV Mouse Pointer (auto-hides when real USB/BT mouse moves)
+  // 5. Virtual TV Mouse Pointer (fine 18px step + highlights element under pointer)
   const cursor = document.createElement("div");
   cursor.id = "tb-virtual-cursor";
   cursor.style.cssText =
-    "display:none;position:fixed;width:24px;height:24px;border-radius:50%;background:rgba(0,229,255,0.85);border:3px solid #ffffff;box-shadow:0 0 12px rgba(0,0,0,0.8);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);transition:left 0.05s linear,top 0.05s linear;";
+    "display:none;position:fixed;width:20px;height:20px;border-radius:50%;background:rgba(0,229,255,0.9);border:2px solid #ffffff;box-shadow:0 0 10px rgba(0,0,0,0.85);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);";
 
   let cx = Math.floor(window.innerWidth / 2);
   let cy = Math.floor(window.innerHeight / 2);
+  let hoveredEl = null;
 
   function mountCursor() {
     if (!document.getElementById("tb-virtual-cursor") && document.body) {
@@ -198,6 +199,20 @@
     cursor.style.display = "none";
   }, true);
 
+  function updateHoverHighlight() {
+    const raw = document.elementFromPoint(cx, cy);
+    const target = raw && raw.closest
+      ? (raw.closest("a, button, [role='button'], [role='link'], input, [tabindex]") || raw)
+      : raw;
+    if (hoveredEl && hoveredEl !== target) {
+      hoveredEl.classList.remove("tb-hover-el");
+    }
+    hoveredEl = target;
+    if (hoveredEl && hoveredEl !== document.body && hoveredEl !== document.documentElement) {
+      hoveredEl.classList.add("tb-hover-el");
+    }
+  }
+
   function updateCursor() {
     mountCursor();
     cursor.style.display = "block";
@@ -205,10 +220,11 @@
     cy = Math.max(8, Math.min(window.innerHeight - 8, cy));
     cursor.style.left = cx + "px";
     cursor.style.top = cy + "px";
+    updateHoverHighlight();
   }
 
   window.addEventListener("keydown", function (e) {
-    const step = 36;
+    const step = 18;
     if (e.keyCode === 37) { cx -= step; updateCursor(); e.preventDefault(); e.stopPropagation(); return; }
     if (e.keyCode === 39) { cx += step; updateCursor(); e.preventDefault(); e.stopPropagation(); return; }
     if (e.keyCode === 38) {
